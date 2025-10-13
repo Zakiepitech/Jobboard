@@ -45,6 +45,14 @@ ALTER TABLE advertissement
   FOREIGN KEY (company_id) REFERENCES companies(id)
   ON DELETE CASCADE ON UPDATE CASCADE;
 
+ALTER TABLE advertissement
+  ADD COLUMN contract_type VARCHAR(50) NOT NULL DEFAULT 'CDI',
+  ADD COLUMN published_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+  ADD COLUMN category VARCHAR(100),
+  ADD COLUMN experience_level VARCHAR(50);
+
+
+
 ALTER TABLE applications
   ADD CONSTRAINT fk_app_ad
   FOREIGN KEY (ad_id) REFERENCES advertissement(id)
