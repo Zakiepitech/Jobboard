@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign-up Entreprise</title>
+  <link rel="stylesheet" href="/style.css"/>
+</head>
+<body>
+  <header>
+    <img src="R.png" alt="logo" width="300" height="270">
+  </header>
+
+  <nav>
+    <div>
+      <a href="index.html">Les annonces</a>
+      <a href="co.html">Connexion</a>
+    </div>
+  </nav>
+
+  <section>
+    <div class="contact-container">
+      <h2 class="contact-title">Sign-up Entreprise</h2>
+      <p class="contact-subtitle">Informations</p>
+
+      <!-- Simple: envoi vers Formspree, pas d'API ici -->
+      <form action="https://formspree.io/f/myzeybkn" method="POST" class="contact-form">
+        <div class="input-group">
+          <input type="text" name="company_name" required />
+          <label>Nom de l'entreprise</label>
+        </div>
+
+        <div class="input-group">
+          <input type="text" name="city" />
+          <label>Ville</label>
+        </div>
+
+        <div class="input-group">
+          <input type="email" name="contact_email" required />
+          <label>Email de contact</label>
+        </div>
+
+        <div class="input-group">
+          <input type="text" name="contact_phone" />
+          <label>Numéro</label>
+        </div>
+
+        <!-- Mot de passe (même taille que les autres inputs) -->
+        <div class="input-group">
+          <input type="password" name="password" required autocomplete="new-password" />
+          <label>Mot de passe</label>
+        </div>
+
+        <button type="submit" class="button -blue">Envoyer</button>
+      </form>
+    </div>
+  </section>
+
+  <footer><p>the end.</p></footer>
+</body>
+</html>
+
+

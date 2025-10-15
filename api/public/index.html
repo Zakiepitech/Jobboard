@@ -3,118 +3,147 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>JobBoard</title>
+  <title>JOB</title>
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
+
   <header>
-    <h1>VA BOSSER</h1>
+    <img src="R.png" alt="logo" width="300" height="270">
   </header>
 
   <nav>
-    <a href="#intro">À propos</a>
-    <a href="#projects">Dernières offres</a>
-    <a href="#contact">Contact</a>
+    <div>
+      <a href="#projects">Les annonces</a>
+      <a href="co.html">Connexion</a>
+    </div>
   </nav>
 
-  <section id="projects" class="projects">
-    <h2>Dernières offres</h2>
-    <div id="adverts-container">Chargement...</div>
+  <section id="recherche" class="recherche">
+    <h2>Recherche d'annonce</h2>
+    <div class="search-bar">
+      <input id="q" type="text" placeholder="Rechercher par titre / entreprise / ville..." />
+      <button id="btnSearch" type="button">🔍</button>
+    </div>
   </section>
 
-  <section id="contact" class="contact-container">
-    <h2 class="contact-title">Contact</h2>
-    <p class="contact-subtitle">Pose tes questions</p>
-    <form action="https://formspree.io/f/myzeybkn" method="POST" class="contact-form">
-      <div class="input-group">
-        <input type="text" id="name" name="name" required />
-        <label for="name">Nom</label>
-      </div>
-      <div class="input-group">
-        <input type="email" id="email" name="email" required />
-        <label for="email">Email</label>
-      </div>
-      <div class="input-group">
-        <textarea id="message" name="message" rows="4" required></textarea>
-        <label for="message">Message</label>
-      </div>
-      <button type="submit">Envoyer</button>
-    </form>
+  <section id="projects" class="projects">
+    <h2>Dernières annonces</h2>
+    <div id="adverts-container">Chargement…</div>
   </section>
 
   <footer>
     <p>the end.</p>
   </footer>
 
+  <!-- Modal détail -->
+  <div id="modal" class="modal" style="display:none;">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <h3 id="m-title"></h3>
+      <p id="m-company"></p>
+      <p id="m-meta"></p>
+      <p id="m-desc"></p>
+    </div>
+  </div>
+
   <script>
-    async function loadAdverts() {
-      try {
+    // ------ Helpers UI ------
+    function openModal(){ document.getElementById('modal').style.display='flex'; document.body.style.overflow='hidden'; }
+    function closeModal(){ document.getElementById('modal').style.display='none'; document.body.style.overflow=''; }
+
+    // ------ Rendu cartes ------
+    const container = document.getElementById('adverts-container');
+
+    function cardTpl(ad){
+      const city = ad.company_city ? ` (${ad.company_city})` : '';
+      const salary = (ad.salary ?? '') !== '' ? `${ad.salary} €` : '—';
+      return `
+        <div class="project card">
+          <div class="card-content">
+            <h3>${ad.title}</h3>
+            <p><strong>${ad.company_name || '—'}</strong>${city}</p>
+            <p class="desc">${ad.description || ''}</p>
+            <p><strong>Salaire :</strong> ${salary}</p>
+            <div class="button-container">
+              <button class="button -blue" data-id="${ad.id}">Learn more</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ------ API ------
+    async function loadAdverts(){
+      try{
         const res = await fetch('/api/adverts');
         const data = await res.json();
-        const container = document.getElementById('adverts-container');
-        container.innerHTML = '';
-
-        if (!Array.isArray(data) || data.length === 0) {
+        if(!Array.isArray(data) || data.length===0){
           container.textContent = 'Aucune offre pour le moment.';
           return;
         }
-
-        data.forEach(ad => {
-          const card = document.createElement('div');
-          card.className = 'project card';
-          card.innerHTML = `
-            <div class="card-content">
-              <h3>${ad.title}</h3>
-              <p><strong>Entreprise :</strong> ${ad.company_name || '—'} ${ad.company_city ? '('+ad.company_city+')' : ''}</p>
-              <p>${ad.description}</p>
-              <p><strong>Salaire :</strong> ${ad.salary ?? '—'} €</p>
-              <button onclick="fetchAdvert(${ad.id})">En savoir plus</button>
-            </div>
-          `;
-          container.appendChild(card);
-        });
-      } catch (e) {
-        console.error('Erreur API:', e);
-        document.getElementById('adverts-container').textContent = 'Erreur de chargement';
+        window.__ADVERTS = data; // cache en mémoire pour la recherche
+        container.innerHTML = data.map(cardTpl).join('');
+      }catch(e){
+        console.error(e);
+        container.textContent = 'Erreur de chargement.';
       }
     }
 
-    async function fetchAdvert(id) {
-      try {
-        const res = await fetch(`/api/adverts/${id}`);
-        if (!res.ok) throw new Error('API error');
-        const a = await res.json();
+    async function fetchAdvert(id){
+      const res = await fetch(`/api/adverts/${id}`);
+      if(!res.ok) throw new Error('API error');
+      return await res.json();
+    }
+
+    // ------ Interactions ------
+    // Learn more (délégation)
+    container.addEventListener('click', async (e)=>{
+      const btn = e.target.closest('.button.-blue');
+      if(!btn) return;
+      const id = btn.getAttribute('data-id');
+      try{
+        const a = await fetchAdvert(id);
+        document.getElementById('m-title').textContent = a.title;
+        document.getElementById('m-company').textContent =
+          `Entreprise : ${a.company_name || '—'}${a.company_city ? ' ('+a.company_city+')' : ''}`;
 
         const salary = (a.salary ?? '') !== '' ? `${a.salary} €` : '—';
-
-        alert(
-`Titre : ${a.title}
-Entreprise : ${a.company_name || '—'}${a.company_city ? ' ('+a.company_city+')' : ''}
-
-— Infos annonce —
-Contrat : ${a.contract_type || '—'}
-Adresse : ${a.address || '—'}
-Salaire : ${salary}
-Catégorie : ${a.category || '—'}
-Niveau : ${a.experience_level || '—'}
-Publiée : ${a.published_date ? new Date(a.published_date).toLocaleString() : '—'}
-
-— Infos supplémentaires —
-Taille d'équipe : ${a.team_size ?? '—'}
-Rythme : ${a.work_schedule || '—'}
-Avantages : ${a.perks || '—'}
-
-Description :
-${a.description || ''}`
-        );
-      } catch (e) {
-        console.error('Erreur détail:', e);
+        const meta = [
+          `Contrat : ${a.contract_type || '—'}`,
+          `Adresse : ${a.address || '—'}`,
+          `Salaire : ${salary}`,
+          `Catégorie : ${a.category || '—'}`,
+          `Niveau : ${a.experience_level || '—'}`,
+          `Équipe : ${a.team_size ?? '—'}`,
+          `Rythme : ${a.work_schedule || '—'}`,
+          `Avantages : ${a.perks || '—'}`,
+          `Publiée : ${a.published_date ? new Date(a.published_date).toLocaleString() : '—'}`
+        ].join(' • ');
+        document.getElementById('m-meta').textContent = meta;
+        document.getElementById('m-desc').textContent = a.description || '';
+        openModal();
+      }catch(err){
+        console.error(err);
         alert("Impossible de charger l'annonce.");
       }
+    });
+
+    // Recherche client (sur le cache)
+    function filterAdverts(){
+      const q = document.getElementById('q').value.trim().toLowerCase();
+      const all = window.__ADVERTS || [];
+      const filtered = !q ? all : all.filter(a =>
+        (a.title||'').toLowerCase().includes(q) ||
+        (a.company_name||'').toLowerCase().includes(q) ||
+        (a.company_city||'').toLowerCase().includes(q)
+      );
+      container.innerHTML = filtered.length ? filtered.map(cardTpl).join('') : '<p>Aucun résultat.</p>';
     }
+    document.getElementById('btnSearch').addEventListener('click', filterAdverts);
+    document.getElementById('q').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); filterAdverts(); } });
 
     loadAdverts();
   </script>
 </body>
 </html>
-
