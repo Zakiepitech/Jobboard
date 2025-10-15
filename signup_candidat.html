@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> JOB </title>
+    <style>
+        * {
+          
+        }
+
+        header {
+            background: linear-gradient(135deg, #084498, #40bdef);
+            color: #fff;
+            padding:20px 0;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+		/* Réinitialisation des styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Arial', sans-serif;
+}
+
+/* Conteneur principal */
+.contact-container {
+    background: #f5f5f5;
+    padding: 30px;
+    border-radius: 15px;
+    max-width: 450px;
+    margin: 50px auto;
+    text-align: center;
+    box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.1), -5px -5px 15px rgba(255, 255, 255, 0.7);
+}
+
+/* Titre principal */
+.contact-title {
+    font-size: 26px;
+    font-weight: bold;
+    color: #1c61e2;
+    margin-bottom: 10px;
+}
+
+/* Sous-titre */
+.contact-subtitle {
+    font-size: 14px;
+    color: #0a0532;
+    margin-bottom: 20px;
+}
+
+/* Champs du formulaire */
+.input-group {
+    position: relative;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    background: white;
+    padding: 10px;
+    border-radius: 10px;
+    box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.1), inset -2px -2px 5px rgba(255, 255, 255, 0.7);
+}
+
+.input-group i {
+    margin-right: 10px;
+    color: #1786ba;
+}
+
+.input-group input,
+.input-group textarea {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 16px;
+    padding: 5px;
+}
+
+/* Labels flottants */
+.input-group label {
+    position: absolute;
+    left: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: #aaa;
+    transition: 0.3s ease;
+}
+
+/* Effet focus */
+.input-group input:focus + label,
+.input-group textarea:focus + label,
+.input-group input:valid + label,
+.input-group textarea:valid + label {
+    top: 5px;
+    left: 35px;
+    font-size: 12px;
+    color: #39abbf;
+}
+
+/* Bouton stylisé */ 
+.contact-form button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #084498, #aad6e7);
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s ease;
+    box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.contact-form button i {
+    margin-right: 10px;
+}
+
+/* Effet hover */
+.contact-form button:hover {
+    background: #437ae7;
+    box-shadow: 3px 3px 15px rgba(0, 0, 0, 0.2);
+}
+
+
+        header h1 {
+            font-size: 3.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            animation: fadeIn 2s ease-out;
+        }
+
+        nav {
+            background: #444;
+            text-align: center;
+        }
+
+        nav a {
+            color: #fff;
+            padding: 18px 25px;
+            text-decoration: none;
+            display: inline-block;
+            transition: background-color 0.3s, transform 0.3s;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            background: #285ec2;
+            transform: translateY(-5px);
+        }
+
+        section {
+            padding: 60px 20px;
+            animation: fadeIn 2s ease-out;
+        }
+
+        .intro, .projects {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+       
+  
+
+    
+.search-bar {
+  display: flex;
+  align-items: center;
+  max-width: 400px;
+  margin: 20px auto;
+}
+
+.search-bar input {
+  flex: 1;
+  padding: 40px;
+  border: 2px solid #96c1ef;
+  border-radius: 8px 0 0 8px;
+  font-size: 16px;
+}
+
+.search-bar button {
+  padding: 20px 30px;
+  border: 2px solid #7ac5e8;
+  border-left: none;
+  background: #4078e0;
+  color: white;
+  border-radius: 0 8px 8px 0;
+  cursor: pointer;
+}
+
+.search-bar button:hover {
+  background: #4684c7;
+  text-align: center;
+}
+
+
+
+.intro h2, .projects h2 {
+text-align: center;
+font-size: 2.5rem;
+margin-bottom: 30px;
+color: #3869cd;
+animation: fadeIn 2s ease-out;
+}
+
+
+
+
+.Recherche h2{
+text-align: center;
+font-size: 1rem;
+margin-bottom: 15px;
+color: #728cbd;
+animation: fadeIn 2s ease-out;
+}
+.intro p { 
+text-align: center;
+font-size: 1.2rem;
+color: #666;
+margin-bottom: 30px;
+}
+
+        /* Section Projets */
+.projects {
+display: flex;
+flex-direction: column;
+gap: 15px;
+align-items: center;
+ }
+		.card {
+    display: flex;
+    align-items: center;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+    max-width: 600px;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.card:hover {
+    transform: scale(1.05);
+    box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.2);
+}
+
+.card img {
+    width: 50px;
+    height: 50px;
+    margin-right: 15px;
+}
+
+.card-content {
+    flex: 1;
+    text-align: center;
+}
+        .dropdown-content{
+            
+            margin-top: 10px;
+            padding: 0 10px;
+            border-top: 1px solid #ddd;
+            text-align: center;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+
+        }
+        .dropdown-content.open{
+        max-height: 500px; 
+        padding: 10px;   
+        }
+        .project {
+            background: #fff;
+            border-radius: 8px; /* Coins arrondis réduits */
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 70%; /* Réduction de la largeur */
+            
+             display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 10px;
+            font-size: 1rem; /* Taille de texte plus petite */
+            color: #333;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            
+        }
+
+        .project:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .project h3 {
+            color: #4190da;
+            font-size: 1.3rem; /* Titre plus petit */
+            margin-bottom: 10px;
+        }
+
+        .project p {
+            font-size: 0.9rem; /* Texte de description plus petit */
+            color: #555;
+        }
+
+        
+
+        footer {
+            background-color: #333;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+            bottom: 0;
+            width: 100%;
+        }
+
+        footer p {
+            font-size: 1rem;
+        }
+
+        /* Animation keyframes */
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .projects {
+                align-items: flex-start;
+            }
+
+            .project {
+                width: 85%; /* Ajusté pour les petits écrans */
+                height: 160px; /* Taille encore plus réduite sur petits écrans */
+            }
+			.contact-container {
+    background-color: #487bcd; /* Couleur de fond */
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+    max-width: 500px;
+    margin: 40px auto; /* Centre la fiche */
+    text-align: center;
+}
+.button-container {
+    display: flex;
+
+    margin: 60px auto;
+
+    flex-wrap: wrap;
+    justify-content: center;
+}
+.button {
+  display: flex;
+  overflow: hidden;
+
+  margin: 10px;
+  padding: 12px 12px;
+
+  cursor: pointer;
+  user-select: none;
+  transition: all 150ms linear;
+  text-align: center;
+  white-space: nowrap;
+  text-decoration: none !important;
+  text-transform: none;
+  text-transform: capitalize;
+
+  color: #fff;
+  border: 0 none;
+  border-radius: var(--borderRadius);
+
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+
+  -webkit-appearance: none;
+  -moz-appearance:    none;
+  appearance:         none;
+ 
+  justify-content: center;
+  align-items: center;
+  flex: 0 0 160px;
+  
+  box-shadow: 2px 5px 10px var(--color-smoke);
+}
+.button.-regular {
+  color: #202129;
+  background-color: #f2f2f2;
+}
+.button.-dark {
+  color: var(--color-snow);
+  background: var(--color-dark);
+}
+.button.-green {
+  color: var(--color-snow);
+  background: var(--color-grass);
+}
+.button.-blue {
+  color: var(--color-snow);
+  background: var(--color-ocean);
+}
+/* force le bleu sans variables */
+.button.-blue { background:#416dea; color:#fff; }
+
+
+        }
+        .more { display: none; }
+        .show .more { display: inline; }
+        .show .dots { display: none; }
+ 
+
+
+
+
+    
+    </style>
+</head>
+<body>
+
+    <header>
+      <img src="R.png" alt="logo"width="300" height="270">
+
+    </header>
+
+    <nav>
+        <div>
+        <a href="#intro"></a>
+        <a href="#projects"></a>
+		<a href="#name"></a>
+        <a href="co.html"></a>
+        </div>
+    </nav>
+ <div>
+     <a href="co.html" class="back-button">retour</a>
+    </div>
+        </div>
+    
+<div class="contact-container">
+    <h2 class="contact-title">sign-up</h2>
+    <p class="contact-subtitle">informations</p>
+    <form action="https://formspree.io/f/myzeybkn" method="POST">
+    
+        <div class="input-group">
+            <i class="fas fa-user"></i>
+            <input type="text" id="name" name="name" required="">
+            <label for="name">Nom</label>
+        </div>
+
+        <div class="input-group">
+            <i class="fas fa-user"></i>
+            <input type="text" id="name" name="name" required="">
+            <label for="name">prenom</label>
+        </div>
+        <div class="input-group">
+            <i class="fas fa-user"></i>
+            <input type="text" id="name" name="name" required="">
+            <label for="name">numéro</label>
+        </div>
+
+        <div class="input-group">
+            <i class="fas fa-envelope"></i>
+            <input type="email" id="email" name="email" required="">
+            <label for="email">Email</label>
+        </div>
+
+        <div class="input-group">
+            <i class="fas fa-comment"></i>
+            <textarea id="message" name="message" rows="4" required=""></textarea>
+            <label for="message">Message</label>
+        </div>
+
+        <button type="submit">
+            <i class="fas fa-paper-plane"></i> Envoyer
+        </button>
+    </form>
+</div>
+
+
+
+<!-- FontAwesome pour les icônes -->
+<script src="Mon%20Portfolio_fichiers/a076d05399.js" crossorigin="anonymous"></script>
+
+<script>
+function toggleDropdown(id) {
+    
+    const dropdown = document.getElementById(id);
+    dropdown.classList.toggle("open");
+}
+</script>
+
+		
+    </section>
+
+ 
+
+
+
+</body></html>
