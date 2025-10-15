@@ -1,156 +1,84 @@
 <!DOCTYPE html>
-<html lang="fr"><head>
-<meta http-equiv="content-type" content="text/html; charset=UTF-8">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> JOB </title>
-<link rel="stylesheet" href="style.css">
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobBoard</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
+  <header>
+    <h1>VA BOSSER</h1>
+  </header>
 
-    <header>
-      <h1>VA BOSSER</h1>
+  <nav>
+    <a href="#intro">À propos</a>
+    <a href="#projects">Dernières offres</a>
+    <a href="#contact">Contact</a>
+  </nav>
 
-    </header>
+  <section id="projects" class="projects">
+    <h2>Dernières offres</h2>
+    <div id="adverts-container"></div>
+  </section>
 
-    <nav>
-        <a href="#intro">À propos</a>
-        <a href="#projects">Dernières offres</a>
-		<a href="#name">contact</a>
-    </nav>
-
-    <section id="recherche" class="recherche">
-        <h2>Recherche d'annonce</h2>
-        <p>  </p>
-    <form action="/recherche" method="get">
-  <input type="text" name="q" placeholder="Rechercher...">
-  <button type="submit">🔍</button>
-</form>
-
-    </section>
-
-    <section id="projects" class="projects">
-        <h2>Dernières offres</h2>
-
-        <div class="project">
-            <h3 onclick="toggleDropdown('CvDropdown3')">Préparateur commandes</h3>
-            <p class="readmore">
-                Votre objectif principal est de preparer les colis
-                <span class="dots">...</span>
-                <span class="more"> Tu travaillera dans l'entrepot amazon loin la bas comme un robot tu va regretter ta vie</span>
-            </p>
-			 <div class="button-container">
-                <button type="button" class="button -blue readmore-btn">Learn More</button>
-                
-            </div>
-        </div>
-
-                  
-        <div class="project">
-            <h3 onclick="toggleDropdown('CvDropdown3')">Conducteur de train</h3>
-            <p class="readmore">
-                Conduit le train d'un point A à un point B
-                <span class="dots">...</span>
-                <span class="more"> Départ garde Lyon tt les jours jusqua la bas</span>
-            </p>
-			 <div class="button-container">
-                <button type="button" class="button -blue readmore-btn">Learn More</button>
-                
-            </div>
-        </div>
-
-        </div>
-        <div class="project">
-            <h3 onclick="toggleDropdown('CvDropdown3')">Livreur Chronopost</h3>
-            <p class="readmore">
-                Votre objectif principal est de deposer les colis en temps et en heure
-                <span class="dots">...</span>
-                <span class="more"> mbotaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</span>
-            </p>
-			 <div class="button-container">
-                <button type="button" class="button -blue readmore-btn">Learn More</button>
-                
-            </div>
-        </div>
-
-        <div class="project">
-            <h3 onclick="toggleDropdown('CvDropdown4')">Manageur Mcdo</h3>
-            <p class="readmore">
-                Votre rôle consiste à put the fries in the bag
-                <span class="dots">...</span>
-                <span class="more"> jddddddddddddddddddddjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjhf</span>
-            </p>
-
-                <div div class="button-container">
-                    <button type="button" class="button -blue readmore-btn">Learn More</button>
-                </div>
-        </div>
-
-        
-        
-<div class="contact-container">
+  <section id="contact" class="contact-container">
     <h2 class="contact-title">Contact</h2>
-    <p class="contact-subtitle">pose des questions</p>
+    <p class="contact-subtitle">Pose tes questions</p>
     <form action="https://formspree.io/f/myzeybkn" method="POST">
-    
-        <div class="input-group">
-            <i class="fas fa-user"></i>
-            <input type="text" id="name" name="name" required="">
-            <label for="name">Nom</label>
-        </div>
+      <div class="input-group">
+        <input type="text" id="name" name="name" required>
+        <label for="name">Nom</label>
+      </div>
 
-        <div class="input-group">
-            <i class="fas fa-envelope"></i>
-            <input type="email" id="email" name="email" required="">
-            <label for="email">Email</label>
-        </div>
+      <div class="input-group">
+        <input type="email" id="email" name="email" required>
+        <label for="email">Email</label>
+      </div>
 
-        <div class="input-group">
-            <i class="fas fa-comment"></i>
-            <textarea id="message" name="message" rows="4" required=""></textarea>
-            <label for="message">Message</label>
-        </div>
+      <div class="input-group">
+        <textarea id="message" name="message" rows="4" required></textarea>
+        <label for="message">Message</label>
+      </div>
 
-        <button type="submit">
-            <i class="fas fa-paper-plane"></i> Envoyer
-        </button>
+      <button type="submit">Envoyer</button>
     </form>
-</div>
+  </section>
 
+  <footer>
+    <p>the end.</p>
+  </footer>
 
+  <script>
+    
+    fetch('/api/adverts')
+      .then(res => res.json())
+      .then(data => {
+        const container = document.getElementById('adverts-container');
+        data.forEach(ad => {
+          const div = document.createElement('div');
+          div.classList.add('project');
+          div.innerHTML = `
+            <h3>${ad.title}</h3>
+            <p>${ad.description}</p>
+            <button onclick="fetchAdvert(${ad.id})">Learn More</button>
+          `;
+          container.appendChild(div);
+        });
+      });
 
-<!-- FontAwesome pour les icônes -->
-<script src="Mon%20Portfolio_fichiers/a076d05399.js" crossorigin="anonymous"></script>
-
-<script>
-function toggleDropdown(id) {
-    const dropdown = document.getElementById(id);
-    dropdown.classList.toggle("open");
-}
-</script>
-
-		
-    </section>
-
-    <footer>
-        <p>the end.</p>
-    </footer>
-
-<script>
-document.addEventListener('click', function (e) {
-  if (!e.target.classList.contains('readmore-btn')) return;
-
-  const btn = e.target;
-  const card = btn.closest('.project');
-  const p = card.querySelector('.readmore');
-
-  p.classList.toggle('show');
-  btn.textContent = p.classList.contains('show') ? 'Show less' : 'Learn More';
-});
-</script>
-
-
-
-
-</body></html>
+    // Récupère les détails d'une annonce spécifique
+    function fetchAdvert(id) {
+      fetch(`/api/adverts/${id}`)
+        .then(res => res.json())
+        .then(data => {
+          alert(`Titre : ${data.title}\nDescription : ${data.description}`);
+        })
+        .catch(err => {
+          console.error('Erreur API:', err);
+        });
+    }
+  </script>
+</body>
+</html>

@@ -19,7 +19,7 @@
             text-align: center;
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
         }
-		/* Réinitialisation des styles */
+		
 * {
     margin: 0;
     padding: 0;
@@ -27,7 +27,7 @@
     font-family: 'Arial', sans-serif;
 }
 
-/* Conteneur principal */
+
 .contact-container {
     background: #f5f5f5;
     padding: 30px;
@@ -38,7 +38,7 @@
     box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.1), -5px -5px 15px rgba(255, 255, 255, 0.7);
 }
 
-/* Titre principal */
+
 .contact-title {
     font-size: 26px;
     font-weight: bold;
@@ -46,7 +46,7 @@
     margin-bottom: 10px;
 }
 
-/* Sous-titre */
+
 .contact-subtitle {
     font-size: 14px;
     color: #0a0532;
