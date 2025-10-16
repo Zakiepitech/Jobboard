@@ -4,10 +4,11 @@
   "description": "Backend Express + MySQL",
   "main": "src/app.js",
   "scripts": {
-    "start": "nodemon src/app.js",
-    "dev": "nodemon src/app.js"
+    "start": "nodemon src/index.js",
+    "dev": "nodemon src/index.js"
   },
   "dependencies": {
+    "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
     "mysql2": "^3.9.0"
