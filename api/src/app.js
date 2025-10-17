@@ -7,6 +7,7 @@ const cors = require('cors');
 const advertsRoutes = require('./routes/adverts.routes');
 const companiesRoutes = require('./routes/companies.routes');
 const candidatesRoutes = require('./routes/candidates.routes');
+const applicationsRoutes = require('./routes/applications.routes');
 
 const app = express();
 
@@ -34,6 +35,8 @@ app.get('/api/db/ping', async (_req, res) => {
 app.use('/api/adverts', advertsRoutes);
 app.use('/api/companies', companiesRoutes);
 app.use('/api/candidates', candidatesRoutes);
+app.use('/api/applications', applicationsRoutes);
+
 
 // 404 API
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
