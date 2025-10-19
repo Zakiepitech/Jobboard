@@ -58,6 +58,14 @@ ALTER TABLE applications
   ADD CONSTRAINT fk_app_person
   FOREIGN KEY (person_id) REFERENCES people(id)
   ON DELETE SET NULL ON UPDATE CASCADE;
+  ALTER TABLE people
+  ADD COLUMN password_hash VARCHAR(255) NOT NULL AFTER email,
+  ADD COLUMN phone VARCHAR(30) NULL AFTER password_hash;
+
+  ALTER TABLE people
+  ADD COLUMN password_hash VARCHAR(255) NOT NULL AFTER email,
+  ADD COLUMN phone VARCHAR(30) NULL AFTER password_hash;
+
 
 -- Données de démo
 INSERT INTO companies (name, city) VALUES

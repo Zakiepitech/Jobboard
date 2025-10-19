@@ -20,44 +20,39 @@
 
   <section>
     <div class="contact-container">
-      <h2 class="contact-title">Sign-up Entreprise</h2>
+      <h2 class="contact-title">Créer une entreprise</h2>
       <p class="contact-subtitle">Informations</p>
 
-      <!-- Simple: envoi vers Formspree, pas d'API ici -->
-      <form action="https://formspree.io/f/myzeybkn" method="POST" class="contact-form">
-        <div class="input-group">
-          <input type="text" name="company_name" required />
-          <label>Nom de l'entreprise</label>
-        </div>
-
-        <div class="input-group">
-          <input type="text" name="city" />
-          <label>Ville</label>
-        </div>
-
-        <div class="input-group">
-          <input type="email" name="contact_email" required />
-          <label>Email de contact</label>
-        </div>
-
-        <div class="input-group">
-          <input type="text" name="contact_phone" />
-          <label>Numéro</label>
-        </div>
-
-        <!-- Mot de passe (même taille que les autres inputs) -->
-        <div class="input-group">
-          <input type="password" name="password" required autocomplete="new-password" />
-          <label>Mot de passe</label>
-        </div>
-
-        <button type="submit" class="button -blue">Envoyer</button>
+      <form id="companyForm" class="contact-form">
+        <div class="input-group"><input type="text" name="name" placeholder=" " required><label>Nom de l'entreprise</label></div>
+        <div class="input-group"><input type="text" name="city" placeholder=" "><label>Ville</label></div>
+        <button type="submit" class="button -blue" style="width:100%;">Créer</button>
+        <p id="companyMsg" style="display:none;margin-top:8px;"></p>
       </form>
     </div>
   </section>
 
   <footer><p>the end.</p></footer>
+
+  <script>
+    const form = document.getElementById('companyForm'), msg = document.getElementById('companyMsg');
+    form.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(form).entries());
+      try{
+        const res = await fetch('/api/companies', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if(!res.ok) throw new Error(data.error || 'creation failed');
+        msg.style.display='block'; msg.style.color='green'; msg.textContent='✅ Entreprise créée';
+        setTimeout(()=> location.href='/', 800);
+      }catch(err){
+        msg.style.display='block'; msg.style.color='red'; msg.textContent='❌ '+err.message;
+      }
+    });
+  </script>
 </body>
 </html>
-
-

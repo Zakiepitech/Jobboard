@@ -7,24 +7,54 @@
   <link rel="stylesheet" href="/style.css"/>
 </head>
 <body>
-  <header><img src="img/R.png" alt="logo" width="300" height="270"></header>
-  <nav><div><a href="index.html">Les annonces</a><a href="co.html">Connexion</a></div></nav>
+  <header>
+    <img src="img/R.png" alt="logo" width="300" height="270">
+  </header>
+
+  <nav>
+    <div>
+      <a href="index.html">Les annonces</a>
+      <a href="co.html">Connexion</a>
+    </div>
+  </nav>
 
   <section>
     <div class="contact-container">
-      <h2 class="contact-title">Sign-up</h2>
-      <p class="contact-subtitle">Informations</p>
-      <form action="https://formspree.io/f/myzeybkn" method="POST" class="contact-form">
-        <div class="input-group"><input type="text" name="nom" required><label>Nom</label></div>
-        <div class="input-group"><input type="text" name="prenom" required><label>Prénom</label></div>
-        <div class="input-group"><input type="text" name="telephone" required><label>Numéro</label></div>
-        <div class="input-group"><input type="email" name="email" required><label>Email</label></div>
-        <div class="input-group"><input type="mot de passe" required><label>mot de passe</label></div>
-        <button type="submit" class="button -blue">Envoyer</button>
+      <h2 class="contact-title">Créer un compte</h2>
+      <p class="contact-subtitle">Vos informations</p>
+
+      <form id="signupForm" class="contact-form">
+        <div class="input-group"><input type="text" name="name" placeholder=" "><label>Nom complet</label></div>
+        <div class="input-group"><input type="email" name="email" placeholder=" " required><label>Email</label></div>
+        <div class="input-group"><input type="text" name="phone" placeholder=" "><label>Téléphone (optionnel)</label></div>
+        <div class="input-group"><input type="password" name="password" placeholder=" " required autocomplete="new-password"><label>Mot de passe</label></div>
+        <button type="submit" class="button -blue" style="width:100%;">Créer mon compte</button>
+        <p id="signupMsg" style="display:none;margin-top:8px;"></p>
       </form>
     </div>
   </section>
 
   <footer><p>the end.</p></footer>
+
+  <script>
+    const form = document.getElementById('signupForm'), msg = document.getElementById('signupMsg');
+    form.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(form).entries());
+      try{
+        const res = await fetch('/api/auth/register', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if(!res.ok) throw new Error(data.error || 'signup failed');
+        // connecté automatiquement via cookie
+        location.href = '/';
+      }catch(err){
+        msg.style.display='block'; msg.style.color='red'; msg.textContent='❌ '+err.message;
+      }
+    });
+  </script>
 </body>
 </html>
