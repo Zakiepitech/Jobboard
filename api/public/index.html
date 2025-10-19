@@ -9,13 +9,14 @@
 <body>
 
   <header>
-    <img src="img/R.png" alt="logo" width="300" height="270">
+    <img src="/img/R.png" alt="logo" width="300" height="270">
   </header>
 
   <nav>
     <div>
       <a href="#projects">Les annonces</a>
-      <a href="co.html">Connexion</a>
+      <a href="co.html" id="nav-auth">Connexion</a>
+      <a href="#" id="nav-logout" style="display:none;">Se déconnecter</a>
     </div>
   </nav>
 
@@ -48,50 +49,68 @@
   </div>
 
   <!-- Modal Apply -->
-<div id="applyModal" class="modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); align-items:center; justify-content:center; z-index:1000;">
-  <div class="modal-content" style="background:#fff; padding:20px; border-radius:12px; width:92%; max-width:460px; position:relative;">
-    <button id="applyClose" class="modal-close" style="position:absolute; right:10px; top:10px;">×</button>
-    <h3 id="applyTitle" style="margin-bottom:12px;">Apply to this job</h3>
-    <form id="applyForm">
-      <input type="hidden" name="ad_id" id="apply_ad_id">
-      <div class="input-group"><input required type="text" name="applicant_name" placeholder="Your name"></div>
-      <div class="input-group"><input required type="email" name="applicant_email" placeholder="Your email"></div>
-      <div class="input-group"><input type="text" name="phone" placeholder="Phone (optional)"></div>
-      <div class="input-group"><textarea name="message" rows="4" placeholder="Message to the recruiter (optional)"></textarea></div>
-      <button type="submit" class="button -blue" style="width:100%;">Send application</button>
-      <p id="applyFeedback" style="margin-top:10px; display:none;"></p>
-    </form>
+  <div id="applyModal" class="modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); align-items:center; justify-content:center; z-index:1000;">
+    <div class="modal-content" style="background:#fff; padding:20px; border-radius:12px; width:92%; max-width:460px; position:relative;">
+      <button id="applyClose" class="modal-close" style="position:absolute; right:10px; top:10px;">×</button>
+      <h3 id="applyTitle" style="margin-bottom:12px;">Postuler</h3>
+      <form id="applyForm" class="contact-form">
+        <input type="hidden" name="ad_id" id="apply_ad_id">
+        <div id="grp_name" class="input-group"><input required type="text" name="applicant_name" placeholder=" "><label>Votre nom</label></div>
+        <div id="grp_email" class="input-group"><input required type="email" name="applicant_email" placeholder=" "><label>Votre email</label></div>
+        <div class="input-group"><input type="text" name="phone" placeholder=" "><label>Téléphone (optionnel)</label></div>
+        <div class="input-group"><textarea name="message" rows="4" placeholder=" "></textarea><label>Message au recruteur (optionnel)</label></div>
+        <button type="submit" class="button -blue" style="width:100%;">Envoyer ma candidature</button>
+        <p id="applyFeedback" style="margin-top:10px; display:none;"></p>
+      </form>
+    </div>
   </div>
-</div>
-
 
   <script>
     // ------ Helpers UI ------
     function openModal(){ document.getElementById('modal').style.display='flex'; document.body.style.overflow='hidden'; }
     function closeModal(){ document.getElementById('modal').style.display='none'; document.body.style.overflow=''; }
 
+    // ------ Auth (détecter utilisateur connecté) ------
+    async function initAuth(){
+      try{
+        const res = await fetch('/api/auth/me');
+        if(!res.ok) throw 0;
+        window.__ME = await res.json();
+        document.getElementById('nav-auth').style.display = 'none';
+        document.getElementById('nav-logout').style.display = 'inline-block';
+      } catch {
+        window.__ME = null;
+        document.getElementById('nav-auth').style.display = 'inline-block';
+        document.getElementById('nav-logout').style.display = 'none';
+      }
+    }
+    document.getElementById('nav-logout').addEventListener('click', async (e)=>{
+      e.preventDefault();
+      await fetch('/api/auth/logout', { method:'POST' });
+      location.reload();
+    });
+
     // ------ Rendu cartes ------
     const container = document.getElementById('adverts-container');
 
     function cardTpl(ad){
-  const city = ad.company_city ? ` (${ad.company_city})` : '';
-  const salary = (ad.salary ?? '') !== '' ? `${ad.salary} €` : '—';
-  return `
-    <div class="project card">
-      <div class="card-content">
-        <h3>${ad.title}</h3>
-        <p><strong>${ad.company_name || '—'}</strong>${city}</p>
-        <p class="desc">${ad.description || ''}</p>
-        <p><strong>Salaire :</strong> ${salary}</p>
-        <div class="button-container">
-          <button class="button -blue learnmore-btn" data-id="${ad.id}">Learn more</button>
-          <button class="button -green apply-btn" data-id="${ad.id}" data-title="${(ad.title||'').replace(/"/g,'&quot;')}">Apply</button>
+      const city = ad.company_city ? ` (${ad.company_city})` : '';
+      const salary = (ad.salary ?? '') !== '' ? `${ad.salary} €` : '—';
+      return `
+        <div class="project card">
+          <div class="card-content">
+            <h3>${ad.title}</h3>
+            <p><strong>${ad.company_name || '—'}</strong>${city}</p>
+            <p class="desc">${ad.description || ''}</p>
+            <p><strong>Salaire :</strong> ${salary}</p>
+            <div class="button-container">
+              <button class="button -blue learnmore-btn" data-id="${ad.id}">Learn more</button>
+              <button class="button -green apply-btn" data-id="${ad.id}" data-title="${(ad.title||'').replace(/"/g,'&quot;')}">Apply</button>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
-  `;
-}
-
+      `;
+    }
 
     // ------ API ------
     async function loadAdverts(){
@@ -135,9 +154,6 @@
           `Salaire : ${salary}`,
           `Catégorie : ${a.category || '—'}`,
           `Niveau : ${a.experience_level || '—'}`,
-          `Équipe : ${a.team_size ?? '—'}`,
-          `Rythme : ${a.work_schedule || '—'}`,
-          `Avantages : ${a.perks || '—'}`,
           `Publiée : ${a.published_date ? new Date(a.published_date).toLocaleString() : '—'}`
         ].join(' • ');
         document.getElementById('m-meta').textContent = meta;
@@ -163,60 +179,68 @@
     document.getElementById('btnSearch').addEventListener('click', filterAdverts);
     document.getElementById('q').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); filterAdverts(); } });
 
-    loadAdverts();
+    // ---------- APPLY ----------
+    const applyModal   = document.getElementById('applyModal');
+    const applyClose   = document.getElementById('applyClose');
+    const applyForm    = document.getElementById('applyForm');
+    const applyAdInput = document.getElementById('apply_ad_id');
+    const applyTitleEl = document.getElementById('applyTitle');
+    const applyMsg     = document.getElementById('applyFeedback');
+    const grpName      = document.getElementById('grp_name');
+    const grpEmail     = document.getElementById('grp_email');
 
-    // ---------- APPLY (modal + submit) ----------
-const applyModal   = document.getElementById('applyModal');
-const applyClose   = document.getElementById('applyClose');
-const applyForm    = document.getElementById('applyForm');
-const applyAdInput = document.getElementById('apply_ad_id');
-const applyTitleEl = document.getElementById('applyTitle');
-const applyMsg     = document.getElementById('applyFeedback');
+    function openApply(){ applyModal.style.display='flex'; document.body.style.overflow='hidden'; }
+    function closeApply(){ applyModal.style.display='none'; document.body.style.overflow=''; }
 
-function openApply(){ applyModal.style.display='flex'; document.body.style.overflow='hidden'; }
-function closeApply(){ applyModal.style.display='none'; document.body.style.overflow=''; }
+    // Ouvrir le modal « Apply »
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.apply-btn');
+      if (!btn) return;
+      const adId = btn.dataset.id;
+      const adTitle = btn.dataset.title || 'cette offre';
+      applyAdInput.value = adId;
+      applyTitleEl.textContent = `Postuler — ${adTitle}`;
+      applyMsg.style.display = 'none';
+      applyMsg.textContent = '';
 
-// Ouvrir le modal « Apply » au clic
-document.addEventListener('click', (e) => {
-  const btn = e.target.closest('.apply-btn');
-  if (!btn) return;
-  const adId = btn.dataset.id;
-  const adTitle = btn.dataset.title || 'this job';
-  applyAdInput.value = adId;
-  applyTitleEl.textContent = `Apply — ${adTitle}`;
-  applyMsg.style.display = 'none';
-  applyMsg.textContent = '';
-  openApply();
-});
+      // Si connecté, on masque nom/email (back utilisera req.user)
+      if (window.__ME) { grpName.style.display='none'; grpEmail.style.display='none'; }
+      else { grpName.style.display='block'; grpEmail.style.display='block'; }
 
-// Fermer le modal
-applyClose.addEventListener('click', closeApply);
-applyModal.addEventListener('click', (e) => { if (e.target === applyModal) closeApply(); });
-
-// Submit du formulaire -> POST /api/applications
-applyForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const payload = Object.fromEntries(new FormData(applyForm).entries());
-  try {
-    const res = await fetch('/api/applications', {
-      method: 'POST',
-      headers: { 'Content-Type':'application/json' },
-      body: JSON.stringify(payload)
+      openApply();
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Application failed');
-    applyMsg.style.display = 'block';
-    applyMsg.style.color = 'green';
-    applyMsg.textContent = '✅ Application sent!';
-    applyForm.reset();
-    // closeApply(); // décommente si tu veux fermer automatiquement
-  } catch (err) {
-    applyMsg.style.display = 'block';
-    applyMsg.style.color = 'red';
-    applyMsg.textContent = '❌ ' + err.message;
-  }
-});
 
+    // Fermer le modal
+    applyClose.addEventListener('click', closeApply);
+    applyModal.addEventListener('click', (e) => { if (e.target === applyModal) closeApply(); });
+
+    // Submit du formulaire -> POST /api/applications
+    applyForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(applyForm).entries());
+      try {
+        const res = await fetch('/api/applications', {
+          method: 'POST',
+          headers: { 'Content-Type':'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Application failed');
+        applyMsg.style.display = 'block';
+        applyMsg.style.color = 'green';
+        applyMsg.textContent = '✅ Candidature envoyée !';
+        applyForm.reset();
+        // closeApply();
+      } catch (err) {
+        applyMsg.style.display = 'block';
+        applyMsg.style.color = 'red';
+        applyMsg.textContent = '❌ ' + err.message;
+      }
+    });
+
+    // Démarrage
+    initAuth().then(loadAdverts);
   </script>
 </body>
 </html>
+
