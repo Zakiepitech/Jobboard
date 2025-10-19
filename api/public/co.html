@@ -55,23 +55,29 @@
   <footer><p>the end.</p></footer>
 
   <script>
-    const form = document.getElementById('loginForm'), msg = document.getElementById('loginMsg');
-    form.addEventListener('submit', async (e)=>{
-      e.preventDefault();
-      const payload = Object.fromEntries(new FormData(form).entries());
-      try{
-        const res = await fetch('/api/auth/login', {
-          method:'POST',
-          headers:{'Content-Type':'application/json'},
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if(!res.ok) throw new Error(data.error || 'login failed');
-        location.href = '/';
-      }catch(err){
-        msg.style.display='block'; msg.style.color='red'; msg.textContent='❌ '+err.message;
-      }
-    });
-  </script>
+  const form = document.getElementById('loginForm'), msg = document.getElementById('loginMsg');
+  form.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const payload = Object.fromEntries(new FormData(form).entries());
+    try{
+      const res = await fetch('/api/auth/login', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if(!res.ok) throw new Error(data.error || 'login failed');
+
+      // On récupère le profil pour savoir où aller
+      const meRes = await fetch('/api/auth/me');
+      const me = meRes.ok ? await meRes.json() : null;
+      if (me && me.role === 'admin') location.href = '/admin.html';
+      else location.href = '/';
+    }catch(err){
+      msg.style.display='block'; msg.style.color='red'; msg.textContent='❌ '+err.message;
+    }
+  });
+</script>
+
 </body>
 </html>
