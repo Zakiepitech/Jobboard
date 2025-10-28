@@ -24,6 +24,31 @@
     .button.-red{ background:#ef4444; color:#fff; }
     .button.-green{ background:#10b981; color:#fff; }
   </style>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard Admin</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .center{ text-align:center; }
+    .helper{ color:#6b7280; font-size:14px; }
+    .tabs{ display:flex; gap:8px; justify-content:center; margin-bottom:16px; flex-wrap:wrap; }
+    .tabs button{ background:#e9efff; color:#1e3a8a; border:0; padding:10px 14px; border-radius:10px; cursor:pointer; font-weight:700; }
+    .tabs button.active{ background:#416dea; color:#fff; }
+    table{ width:min(1100px, 100%); margin:0 auto; border-collapse: collapse; background:#fff; border-radius:12px; overflow:hidden; box-shadow: 0 6px 18px rgba(0,0,0,.10); }
+    th, td{ padding:10px 12px; border-bottom:1px solid #eef2ff; font-size:14px; text-align:left; }
+    th{ background:#f5f7ff; color:#1f3b8e; }
+    .toolbar{ width:min(1100px,100%); margin:0 auto 12px; display:flex; justify-content:space-between; align-items:center; }
+    .pager button{ margin:0 4px; }
+    .form-grid{ display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:10px; }
+    @media (max-width:800px){ .form-grid{ grid-template-columns:1fr; } }
+    .muted{ color:#6b7280; font-size:12px; }
+    #accessDenied{ display:none; max-width:680px; margin:40px auto; background:#fff; border-radius:12px; padding:24px; box-shadow: 0 6px 18px rgba(0,0,0,.10); }
+    #dashboard{ display:none; }
+    .button.-red{ background:#ef4444; color:#fff; }
+    .button.-green{ background:#10b981; color:#fff; }
+  </style>
 </head>
 <body>
 <header><img src="/img/R.png" alt="logo" width="180" height="160"></header>
@@ -69,7 +94,6 @@
   <div id="tableWrap"></div>
 </section>
 
-<!-- Modal Create/Update -->
 <div id="crudModal" class="modal">
   <div class="modal-content">
     <button class="modal-close" id="closeCrud">×</button>
@@ -83,13 +107,17 @@
 </div>
 
 <script>
-  // ---- Auth guard (montre un message au lieu de rediriger)
+  let me = null;
+
   (async function guard(){
     try{
       const r = await fetch('/api/auth/me', { credentials:'same-origin' });
       if(!r.ok){ document.getElementById('accessDenied').style.display='block'; return; }
-      const me = await r.json();
-      if(me.role !== 'admin'){ document.getElementById('accessDenied').style.display='block'; return; }
+      me = await r.json();
+      if(me.role !== 'company' || !me.is_admin){
+        document.getElementById('accessDenied').style.display='block';
+        return;
+      }
       document.getElementById('dashboard').style.display='block';
       initAdmin();
     }catch(_){
@@ -104,7 +132,6 @@
   });
 
   function initAdmin(){
-    // ---- State
     let currentTab = 'companies';
     let limit = 10, offset = 0, total = 0, items = [];
 
@@ -115,7 +142,6 @@
       applications:{ base:'/api/applications',cols:[['id','ID'],['ad_id','Ad'],['applicant_name','Name'],['applicant_email','Email'],['status','Status']] }
     };
 
-    // ---- Tabs
     document.querySelectorAll('.tabs button').forEach(btn=>{
       btn.addEventListener('click', ()=>{
         document.querySelector('.tabs button.active')?.classList.remove('active');
@@ -126,11 +152,9 @@
       });
     });
 
-    // ---- Pagination
     document.getElementById('prevBtn').addEventListener('click', ()=>{ offset = Math.max(0, offset - limit); load(); });
     document.getElementById('nextBtn').addEventListener('click', ()=>{ if(offset + limit < total){ offset += limit; load(); } });
 
-    // ---- CRUD modal
     const crudModal = document.getElementById('crudModal');
     const crudTitle = document.getElementById('crudTitle');
     const crudFields = document.getElementById('crudFields');
@@ -163,95 +187,111 @@
       crudFields.innerHTML = schema.map(f=>{
         const val = data[f.k] ?? '';
         if(f.type === 'textarea'){
-          return `<div class="input-group"><textarea name="${f.k}" placeholder=" ">${val||''}</textarea><label>${f.l}</label></div>`;
-        }
-        return `<div class="input-group"><input name="${f.k}" value="${val||''}" ${f.req?'required':''} placeholder=" "><label>${f.l}</label></div>`;
-      }).join('');
-
-      crudForm.dataset.mode = mode;
-      crudForm.dataset.id = data.id || '';
-      crudModal.style.display='flex';
-    }
-
-    crudForm.onsubmit = async (e)=>{
-      e.preventDefault();
-      const payload = Object.fromEntries(new FormData(crudForm).entries());
-      const base = endpoints[currentTab].base;
-      let url = base, method='POST';
-
-      if(crudForm.dataset.mode === 'update'){
-        url = `${base}/${crudForm.dataset.id}`;
-        method = 'PATCH';
+          return `<div class="input-group"><textarea name="${f.k}" placeholder=" ">${val||''}</textarea><label>${f.l}</label></div>`;    
       }
-      try{
-        const r = await fetch(url, { method, headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
-        const d = await r.json();
-        if(!r.ok) throw new Error(d.error || 'Request failed');
-        crudMsg.style.display='block'; crudMsg.style.color='green'; crudMsg.textContent='✅ Saved';
-        load();
-        setTimeout(()=> crudModal.style.display='none', 500);
-      }catch(err){
-        crudMsg.style.display='block'; crudMsg.style.color='red'; crudMsg.textContent='❌ '+err.message;
-      }
-    };
+      return `<div class="input-group"><input name="${f.k}" value="${val||''}" ${f.req?'required':''} placeholder=" "><label>${f.l}</label></div>`;
+    }).join('');
 
-    function renderTable(){
-      const cfg = endpoints[currentTab];
-      const rows = items.map(row=>{
-        const tds = cfg.cols.map(([key])=> `<td>${row[key] ?? ''}</td>`).join('');
-        return `<tr>
-          ${tds}
-          <td style="white-space:nowrap;">
-            <button class="button -blue btn-edit" data-id="${row.id}">Edit</button>
-            <button class="button -red btn-del" data-id="${row.id}">Del</button>
-          </td>
-        </tr>`;
-      }).join('');
-
-      const ths = cfg.cols.map(([_,label])=> `<th>${label}</th>`).join('') + `<th>Actions</th>`;
-      document.getElementById('tableWrap').innerHTML = `
-        <table>
-          <thead><tr>${ths}</tr></thead>
-          <tbody>${rows || `<tr><td colspan="${cfg.cols.length+1}">No data</td></tr>`}</tbody>
-        </table>
-      `;
-      document.getElementById('pageInfo').textContent = `${offset+1}–${Math.min(offset+limit,total)} / ${total}`;
-
-      document.querySelectorAll('.btn-edit').forEach(b=>{
-        b.addEventListener('click', ()=>{
-          const id = b.dataset.id;
-          const data = items.find(x => String(x.id) === String(id));
-          openCrud('update', data);
-        });
-      });
-      document.querySelectorAll('.btn-del').forEach(b=>{
-        b.addEventListener('click', async ()=>{
-          const id = b.dataset.id;
-          if(!confirm('Supprimer cet enregistrement ?')) return;
-          const base = endpoints[currentTab].base;
-          const r = await fetch(`${base}/${id}`, { method:'DELETE' });
-          if(!r.ok){ const d = await r.json(); alert(d.error || 'Delete failed'); return; }
-          load();
-        });
-      });
-    }
-
-    async function load(){
-      try{
-        const base = endpoints[currentTab].base;
-        const r = await fetch(`${base}?limit=${limit}&offset=${offset}`);
-        const d = await r.json();
-        if (Array.isArray(d)) { items = d; total = d.length; }
-        else { items = d.items || []; total = d.total || items.length; }
-        renderTable();
-      }catch(e){
-        console.error(e);
-        document.getElementById('tableWrap').innerHTML = `<p class="center">Erreur de chargement.</p>`;
-      }
-    }
-
-    load();
+    crudForm.dataset.mode = mode;
+    crudForm.dataset.id = data.id || '';
+    crudModal.style.display='flex';
   }
+
+  crudForm.onsubmit = async (e)=>{
+    e.preventDefault();
+    const payload = Object.fromEntries(new FormData(crudForm).entries());
+    const base = endpoints[currentTab].base;
+    let url = base, method='POST';
+
+    if(crudForm.dataset.mode === 'update'){
+      url = `${base}/${crudForm.dataset.id}`;
+      method = 'PATCH';
+    }
+    try{
+      const r = await fetch(url, { method, headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+      const d = await r.json();
+      if(!r.ok) throw new Error(d.error || 'Request failed');
+      crudMsg.style.display='block'; crudMsg.style.color='green'; crudMsg.textContent='✅ Saved';
+      load();
+      setTimeout(()=> crudModal.style.display='none', 500);
+    }catch(err){
+      crudMsg.style.display='block'; crudMsg.style.color='red'; crudMsg.textContent='❌ '+err.message;
+    }
+  };
+
+  function renderTable(){
+    const cfg = endpoints[currentTab];
+    const rows = items.map(row=>{
+      const tds = cfg.cols.map(([key])=> `<td>${row[key] ?? ''}</td>`).join('');
+      return `<tr>
+        ${tds}
+        <td style="white-space:nowrap;">
+          <button class="button -blue btn-edit" data-id="${row.id}">Edit</button>
+          <button class="button -red btn-del" data-id="${row.id}">Del</button>
+        </td>
+      </tr>`;
+    }).join('');
+
+    const ths = cfg.cols.map(([_,label])=> `<th>${label}</th>`).join('') + `<th>Actions</th>`;
+    document.getElementById('tableWrap').innerHTML = `
+      <table>
+        <thead><tr>${ths}</tr></thead>
+        <tbody>${rows || `<tr><td colspan="${cfg.cols.length+1}">No data</td></tr>`}</tbody>
+      </table>
+    `;
+    document.getElementById('pageInfo').textContent = `${offset+1}–${Math.min(offset+limit,total)} / ${total}`;
+
+    document.querySelectorAll('.btn-edit').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const id = b.dataset.id;
+        const data = items.find(x => String(x.id) === String(id));
+        openCrud('update', data);
+      });
+    });
+
+    document.querySelectorAll('.btn-del').forEach(b=>{
+      b.addEventListener('click', async ()=>{
+        const id = b.dataset.id;
+        if(!confirm('Supprimer cet enregistrement ?')) return;
+        const base = endpoints[currentTab].base;
+        const r = await fetch(`${base}/${id}`, { method:'DELETE' });
+        if(!r.ok){
+          const d = await r.json();
+          alert(d.error || 'Delete failed');
+          return;
+        }
+        load();
+      });
+    });
+  }
+
+  async function load(){
+    try{
+      const base = endpoints[currentTab].base;
+      let url = `${base}?limit=${limit}&offset=${offset}`;
+
+      if (currentTab === 'adverts' && me?.id) {
+        url += `&company_id=${me.id}`;
+      }
+
+      const r = await fetch(url);
+      const d = await r.json();
+      if (Array.isArray(d)) {
+        items = d;
+        total = d.length;
+      } else {
+        items = d.items || [];
+        total = d.total || items.length;
+      }
+      renderTable();
+    }catch(e){
+      console.error(e);
+      document.getElementById('tableWrap').innerHTML = `<p class="center">Erreur de chargement.</p>`;
+    }
+  }
+
+  load();
+}
 </script>
 </body>
 </html>

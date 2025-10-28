@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Espace Entreprise</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .card { border: 1px solid #ccc; padding: 15px; margin: 10px; border-radius: 5px; }
+    .button-container { display: flex; gap: 10px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <img src="/img/R.png" alt="logo" width="300" height="270">
+  </header>
+
+  <nav>
+    <div id="status-company" style="margin: 20px; font-weight: bold;"></div>
+    <div>
+      <a href="/index.html">Accueil</a>
+      <a href="/candidat.html">Espace candidat</a>
+      <a href="/admin.html">Admin</a>
+      <a href="/co.html">Connexion admin</a>
+    </div>
+  </nav>
+
+  <button onclick="logout()" class="button -red" style="margin: 20px;">Se déconnecter</button>
+
+  <section class="form-section" id="section-create-company">
+    <h2>Créer un compte entreprise</h2>
+    <form id="form-create-company" class="contact-form">
+  <div class="input-group"><input name="name" required placeholder=" "><label>Nom entreprise</label></div>
+  <div class="input-group"><input name="city" required placeholder=" "><label>Ville</label></div>
+  <div class="input-group"><input name="email" required type="email" placeholder=" "><label>Email</label></div>
+  <div class="input-group"><input name="password" required type="password" placeholder=" "><label>Mot de passe</label></div>
+  <div class="input-group"><input name="phone" placeholder=" "><label>Téléphone</label></div>
+  <button type="submit" class="button -blue">Créer le compte</button>
+</form>
+  </section>
+
+  <section class="form-section" id="section-login-company">
+    <h2>Connexion entreprise</h2>
+    <form id="form-login-company" class="contact-form">
+      <div class="input-group"><input name="email" required type="email" placeholder=" "><label>Email</label></div>
+      <div class="input-group"><input name="password" required type="password" placeholder=" "><label>Mot de passe</label></div>
+      <button type="submit" class="button -green">Se connecter</button>
+    </form>
+  </section>
+
+  <section class="form-section" id="section-create-advert" style="display: none;">
+    <h2>Créer une annonce</h2>
+    <form id="form-create-advert" class="contact-form">
+      <div class="input-group"><input name="title" required placeholder=" "><label>Titre</label></div>
+      <div class="input-group"><textarea name="description" required placeholder=" "></textarea><label>Description</label></div>
+      <div class="input-group"><input name="address" placeholder=" "><label>Adresse</label></div>
+      <div class="input-group"><input name="salary" type="number" placeholder=" "><label>Salaire</label></div>
+      <div class="input-group"><input name="contract_type" placeholder=" "><label>Type de contrat</label></div>
+      <div class="input-group"><input name="category" placeholder=" "><label>Catégorie</label></div>
+      <div class="input-group"><input name="experience_level" placeholder=" "><label>Niveau</label></div>
+      <button type="submit" class="button -blue">Publier l'annonce</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Candidatures reçues</h2>
+    <div id="candidatures">Connectez-vous pour voir les candidatures…</div>
+  </section>
+
+<script>
+  // Masquer le formulaire d'annonce au chargement
+  document.getElementById('section-create-advert').style.display = 'none';
+
+  function logout() {
+    localStorage.clear();
+    alert('✅ Déconnecté');
+    location.reload();
+  }
+
+  async function updateStatus(id, status) {
+    await fetch(`/api/applications/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status })
+    });
+    loadCandidatures();
+  }
+
+  async function loadCandidatures() {
+    const company_id = localStorage.getItem('company_id');
+    if (!company_id) return;
+
+    const res = await fetch(`/api/applications/by-company/${company_id}`);
+    const data = await res.json();
+    const container = document.getElementById('candidatures');
+    container.innerHTML = '';
+
+    data.forEach(app => {
+      const div = document.createElement('div');
+      div.className = 'card';
+      div.innerHTML = `
+        <h3>${app.candidate_name}</h3>
+        <p><strong>Annonce :</strong> ${app.advert_title}</p>
+        <p><strong>Status :</strong> ${app.status}</p>
+        <div class="button-container">
+          <button onclick="updateStatus(${app.id}, 'accepted')" class="button -green">✅ Accepter</button>
+          <button onclick="updateStatus(${app.id}, 'rejected')" class="button -red">❌ Refuser</button>
+        </div>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  document.getElementById('form-create-company').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target));
+    data.role = 'company';
+    data.is_admin = false;
+
+    const res = await fetch('/api/companies', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+    if (res.ok) {
+      alert('✅ Compte entreprise créé');
+    } else {
+      alert('❌ Erreur : ' + (result.error || 'Création impossible'));
+    }
+  });
+
+  document.getElementById('form-login-company').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target));
+
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+    if (res.ok && result.role === 'company') {
+      localStorage.setItem('company_id', result.id);
+      document.getElementById('form-login-company').style.display = 'none';
+      document.getElementById('form-create-company').style.display = 'none';
+      document.getElementById('status-company').innerText = `🏢 Connecté : ${result.name}`;
+      document.getElementById('section-create-advert').style.display = 'block';
+      loadCandidatures();
+    } else {
+      alert('❌ Échec de connexion');
+    }
+  });
+
+  document.getElementById('form-create-advert').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target));
+    data.company_id = localStorage.getItem('company_id');
+
+    const res = await fetch('/api/adverts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+    if (res.ok) {
+      alert('✅ Annonce publiée');
+    } else {
+      alert('❌ Erreur : ' + (result.error || 'Publication impossible'));
+    }
+  });
+</script>
+</body>
+</html>

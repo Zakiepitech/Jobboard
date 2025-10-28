@@ -6,7 +6,6 @@ function buildUpdate(body, allowed) {
   return { setClause: fields.join(', '), values };
 }
 
-// GET /api/candidates?limit&offset
 exports.list = async (req, res) => {
   try {
     const limit  = Math.min(parseInt(req.query.limit || '10', 10), 100);
@@ -27,7 +26,6 @@ exports.list = async (req, res) => {
   }
 };
 
-// GET /api/candidates/:id
 exports.getById = async (req, res) => {
   try {
     const [rows] = await db.query(
@@ -42,8 +40,6 @@ exports.getById = async (req, res) => {
   }
 };
 
-// POST /api/candidates
-// (création "admin" d'un user sans mot de passe -> password_hash = NULL)
 exports.create = async (req, res) => {
   try {
     const { name, email, phone, role } = req.body;
@@ -66,7 +62,6 @@ exports.create = async (req, res) => {
   }
 };
 
-// PATCH /api/candidates/:id
 exports.update = async (req, res) => {
   try {
     const { setClause, values } = buildUpdate(req.body, ['name','email','phone','role']);
@@ -84,7 +79,6 @@ exports.update = async (req, res) => {
   }
 };
 
-// DELETE /api/candidates/:id
 exports.remove = async (req, res) => {
   try {
     const [r] = await db.query(`DELETE FROM people WHERE id = ?`, [req.params.id]);

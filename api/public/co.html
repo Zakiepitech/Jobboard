@@ -29,7 +29,12 @@
           <div class="input-group"><input type="password" name="password" placeholder=" " required><label>Mot de passe</label></div>
           <button class="button -blue" type="submit" style="width:100%;">Se connecter</button>
           <p id="loginMsg" class="helper" style="display:none;margin-top:8px;"></p>
+          <pre id="loginDebug" style="display:block;white-space:pre-wrap;margin-top:8px;background:#f7f7f7;border:1px solid #eee;padding:8px;max-height:160px;overflow:auto;font-size:12px;color:#333;"></pre>
         </form>
+        <div style="margin-top:12px;">
+          <button id="dbgCookiesBtn" class="button">Vérifier cookies côté serveur</button>
+          <pre id="dbgCookies" style="margin-top:8px;background:#f7f7f7;padding:8px;max-height:140px;overflow:auto;display:none;"></pre>
+        </div>
       </div>
     </div>
 
@@ -62,19 +67,36 @@
     try{
       const res = await fetch('/api/auth/login', {
         method:'POST',
+        credentials: 'same-origin',
         headers:{'Content-Type':'application/json'},
         body: JSON.stringify(payload)
       });
       const data = await res.json();
+      // Debug panel
+      document.getElementById('loginDebug').textContent = JSON.stringify({ status: res.status, body: data }, null, 2);
       if(!res.ok) throw new Error(data.error || 'login failed');
-
+      // persist token for non-cookie flows
+      try{ if (data && data.token) localStorage.setItem('token', data.token); }catch(e){}
       // On récupère le profil pour savoir où aller
-      const meRes = await fetch('/api/auth/me');
+  // prefer Authorization header when token saved
+  const authHeader = localStorage.getItem('token') ? { Authorization: 'Bearer '+localStorage.getItem('token') } : {};
+  const meRes = await fetch('/api/auth/me', { credentials: 'same-origin', headers: authHeader });
       const me = meRes.ok ? await meRes.json() : null;
       if (me && me.role === 'admin') location.href = '/admin.html';
       else location.href = '/';
     }catch(err){
       msg.style.display='block'; msg.style.color='red'; msg.textContent='❌ '+err.message;
+      document.getElementById('loginDebug').textContent = err.stack || String(err);
+    }
+  });
+
+  document.getElementById('dbgCookiesBtn').addEventListener('click', async ()=>{
+    try{
+      const res = await fetch('/api/debug/cookies', { credentials: 'same-origin' });
+      const j = await res.json();
+      const el = document.getElementById('dbgCookies'); el.style.display='block'; el.textContent = JSON.stringify(j, null, 2);
+    }catch(e){
+      const el = document.getElementById('dbgCookies'); el.style.display='block'; el.textContent = String(e);
     }
   });
 </script>

@@ -1,6 +1,4 @@
-/* ===============================
-   Design System (variables)
-=================================*/
+
 :root{
   --bg: #ffffff;
   --text: #222;
@@ -23,9 +21,7 @@
   --focus: 0 0 0 3px rgba(65,109,234,.25);
 }
 
-/* ===============================
-   Reset & base
-=================================*/
+
 *{ box-sizing:border-box; }
 html,body{ height:100%; }
 body{
@@ -41,14 +37,12 @@ img{ max-width:100%; display:block; }
 a{ color:inherit; text-decoration:none; }
 button{ font:inherit; }
 
-/* Utilities */
+
 .hidden{ display:none !important; }
 .helper{ color:var(--muted); font-size:.92rem; }
 .center{ text-align:center; }
 
-/* ===============================
-   Header
-=================================*/
+
 header{
   background: linear-gradient(135deg, var(--brand-2), var(--brand-3));
   color:#fff;
@@ -57,9 +51,7 @@ header{
   box-shadow: 0 4px 8px rgba(0,0,0,.1);
 }
 
-/* ===============================
-   Nav
-=================================*/
+
 nav{
   background:#2f2f2f;
   text-align:center;
@@ -73,9 +65,7 @@ nav a{
 }
 nav a:hover{ background:#285ec2; transform: translateY(-3px); }
 
-/* ===============================
-   Sections & titles
-=================================*/
+
 section{ padding: 40px 16px; animation: fadeIn .45s ease-out; }
 .recherche h2, .projects h2{
   text-align:center;
@@ -83,9 +73,7 @@ section{ padding: 40px 16px; animation: fadeIn .45s ease-out; }
   margin: 0 0 18px;
 }
 
-/* ===============================
-   Search bar
-=================================*/
+
 .search-bar{
   display:flex; align-items:center; gap:0;
   max-width:720px; margin: 10px auto 0;
@@ -101,9 +89,6 @@ section{ padding: 40px 16px; animation: fadeIn .45s ease-out; }
 }
 .search-bar button:hover{ filter:brightness(1.05); }
 
-/* ===============================
-   Cards (projects)
-=================================*/
 .projects{
   display:flex; flex-direction:column; gap:16px; align-items:center;
 }
@@ -120,9 +105,7 @@ section{ padding: 40px 16px; animation: fadeIn .45s ease-out; }
 .project h3{ color:#2f6fd6; font-size:1.25rem; margin:0 0 8px; }
 .project p.desc{ color:#555; margin:6px 0 10px; }
 
-/* ===============================
-   Buttons
-=================================*/
+
 .button-container{ display:flex; justify-content:center; gap:10px; margin-top:12px; flex-wrap:wrap; }
 .button{
   display:inline-flex; align-items:center; justify-content:center;
@@ -137,12 +120,9 @@ section{ padding: 40px 16px; animation: fadeIn .45s ease-out; }
 .button.-red{ background: var(--danger); }
 .button:hover{ filter:brightness(1.05); }
 
-/* Link-like button */
 a.button{ text-decoration:none; }
 
-/* ===============================
-   Forms — container
-=================================*/
+
 .contact-container{
   background:#f7f9ff;
   padding: 28px;
@@ -158,10 +138,7 @@ a.button{ text-decoration:none; }
   color:#0a0532; opacity:.75; margin: 0 0 16px;
 }
 
-/* ===============================
-   Inputs — Floating labels
-   (placer placeholder=" " dans les <input> / <textarea>)
-=================================*/
+
 .contact-form{ display:block; }
 .input-group{
   position:relative;
@@ -184,7 +161,7 @@ a.button{ text-decoration:none; }
 }
 .input-group textarea{ min-height: 96px; }
 
-/* floating label */
+
 .input-group label{
   position:absolute; left:14px; top:50%; transform: translateY(-50%);
   font-size: 14px; color:#9aa3b2; pointer-events:none;
@@ -194,7 +171,7 @@ a.button{ text-decoration:none; }
 .input-group input::placeholder,
 .input-group textarea::placeholder{ color:transparent; }
 
-/* label up when focused or not empty */
+
 .input-group input:focus + label,
 .input-group textarea:focus + label,
 .input-group input:not(:placeholder-shown) + label,
@@ -202,17 +179,15 @@ a.button{ text-decoration:none; }
   top:-8px; font-size:12px; color: var(--brand);
 }
 
-/* Validation helpers */
+
 .input-group.is-error{ box-shadow: inset 0 0 0 2px var(--danger); }
 .input-group.is-success{ box-shadow: inset 0 0 0 2px var(--success); }
 .input-hint{ font-size:.9rem; color:var(--muted); margin-top:6px; }
 
-/* Submit button full width for forms */
+
 .contact-form .button{ width:100%; }
 
-/* ===============================
-   Modal (details & apply)
-=================================*/
+
 .modal{
   position:fixed; inset:0; display:none; align-items:center; justify-content:center;
   background: rgba(0,0,0,.45); backdrop-filter: blur(3px);
@@ -227,9 +202,7 @@ a.button{ text-decoration:none; }
   border:0; background:transparent; font-size:24px; cursor:pointer;
 }
 
-/* ===============================
-   Footer
-=================================*/
+
 footer{
   background:#2f2f2f;
   color:#fff;
@@ -238,17 +211,13 @@ footer{
   margin-top: 24px;
 }
 
-/* ===============================
-   Responsive
-=================================*/
+
 @media (max-width: 768px){
   .card{ width:95%; }
   nav a{ padding:12px 16px; }
 }
 
-/* ===============================
-   Animations
-=================================*/
+
 @keyframes fadeIn{
   from{ opacity:0; transform: translateY(6px); }
   to  { opacity:1; transform: none; }

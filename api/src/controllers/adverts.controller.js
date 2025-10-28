@@ -57,7 +57,18 @@ exports.create = async (req, res) => {
       address, salary, contract_type, category, experience_level
     } = req.body;
 
-    if (!company_id || !title || !description)
+    // Allow authenticated company users to post without supplying company_id
+    // If the JWT payload doesn't contain company_id (e.g. just created company), read it from DB
+    let cid = company_id || null;
+    if (!cid && req.user && req.user.id) {
+      try {
+        const [urows] = await db.query('SELECT company_id FROM people WHERE id = ?', [req.user.id]);
+        if (urows && urows[0] && urows[0].company_id) cid = urows[0].company_id;
+      } catch (e) {
+        console.error('Failed to read user company_id:', e.message || e);
+      }
+    }
+    if (!cid || !title || !description)
       return res.status(400).json({ error:'company_id, title, description required' });
 
     const [r] = await db.query(`
@@ -65,7 +76,7 @@ exports.create = async (req, res) => {
         (company_id, title, description, address, salary, contract_type, category, experience_level)
       VALUES (?,?,?,?,?,?,?,?)
     `, [
-      company_id, title, description,
+      cid, title, description,
       address ?? null, salary ?? null, contract_type ?? 'CDI', category ?? null, experience_level ?? null
     ]);
 

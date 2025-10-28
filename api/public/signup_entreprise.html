@@ -27,7 +27,13 @@
         <div class="input-group"><input type="text" name="name" placeholder=" " required><label>Nom de l'entreprise</label></div>
         <div class="input-group"><input type="text" name="city" placeholder=" "><label>Ville</label></div>
         <button type="submit" class="button -blue" style="width:100%;">Créer</button>
+        <hr style="margin:12px 0;">
+        <p style="margin:6px 0;">Créer un compte pour la gestion de l'entreprise</p>
+        <div class="input-group"><input type="email" name="email" placeholder=" " required><label>Email (admin)</label></div>
+        <div class="input-group"><input type="password" name="password" placeholder=" " required autocomplete="new-password"><label>Mot de passe</label></div>
+        <button type="submit" class="button -blue" style="width:100%;">Créer entreprise + compte</button>
         <p id="companyMsg" style="display:none;margin-top:8px;"></p>
+        <pre id="companyDebug" style="display:block;white-space:pre-wrap;margin-top:8px;background:#f7f7f7;border:1px solid #eee;padding:8px;max-height:160px;overflow:auto;font-size:12px;color:#333;"></pre>
       </form>
     </div>
   </section>
@@ -38,19 +44,33 @@
     const form = document.getElementById('companyForm'), msg = document.getElementById('companyMsg');
     form.addEventListener('submit', async (e)=>{
       e.preventDefault();
-      const payload = Object.fromEntries(new FormData(form).entries());
+      const data = Object.fromEntries(new FormData(form).entries());
+      const companyPayload = { name: data.name, city: data.city };
+      const authPayload = { name: data.name, email: data.email, password: data.password, role: 'company' };
       try{
-        const res = await fetch('/api/companies', {
-          method:'POST',
-          headers:{'Content-Type':'application/json'},
-          body: JSON.stringify(payload)
+        // combined request: create user and company atomically so server issues final token with company_id
+        const combined = {
+          company_name: companyPayload.name,
+          company_city: companyPayload.city,
+          name: authPayload.name,
+          email: authPayload.email,
+          password: authPayload.password,
+          phone: authPayload.phone
+        };
+        const r = await fetch('/api/auth/register-company', {
+          method: 'POST', credentials: 'same-origin', headers: {'Content-Type':'application/json'}, body: JSON.stringify(combined)
         });
-        const data = await res.json();
-        if(!res.ok) throw new Error(data.error || 'creation failed');
-        msg.style.display='block'; msg.style.color='green'; msg.textContent='✅ Entreprise créée';
-        setTimeout(()=> location.href='/', 800);
+        const j = await r.json();
+  document.getElementById('companyDebug').textContent = JSON.stringify({ status: r.status, body: j }, null, 2);
+  if(!r.ok) throw new Error(j.error || 'create company+account failed');
+  // persist token and company id for non-cookie flows
+  try{ if (j && j.token) localStorage.setItem('token', j.token); }catch(e){}
+  try{ if (j && j.company && j.company.id) localStorage.setItem('company_id', String(j.company.id)); }catch(e){}
+  msg.style.display='block'; msg.style.color='green'; msg.textContent='✅ Compte et entreprise créés';
+  location.href = '/company.html';
       }catch(err){
         msg.style.display='block'; msg.style.color='red'; msg.textContent='❌ '+err.message;
+        document.getElementById('companyDebug').textContent = err.stack || String(err);
       }
     });
   </script>

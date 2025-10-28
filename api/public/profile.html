@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Espace Candidat</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+  <header>
+    <img src="/img/R.png" alt="logo" width="300" height="270">
+  </header>
+
+  <nav>
+    <div id="status-candidat" style="margin: 20px; font-weight: bold;"></div>
+    <div>
+      <a href="/index.html">Accueil</a>
+      <a href="/entreprise.html">Espace entreprise</a>
+      <a href="/admin.html">Admin</a>
+      <a href="/co.html">Connexion admin</a>
+    </div>
+  </nav>
+
+  <button onclick="logout()" class="button -red" style="margin: 20px;">Se déconnecter</button>
+
+  <section class="form-section" id="section-create">
+    <h2>Créer un compte candidat</h2>
+    <form id="form-create-candidate" class="contact-form">
+      <div class="input-group">
+        <input name="name" required placeholder=" ">
+        <label>Nom complet</label>
+      </div>
+      <div class="input-group">
+        <input name="email" required type="email" placeholder=" ">
+        <label>Email</label>
+      </div>
+      <div class="input-group">
+        <input name="password" required type="password" placeholder=" ">
+        <label>Mot de passe</label>
+      </div>
+      <div class="input-group">
+        <input name="phone" placeholder=" ">
+        <label>Téléphone</label>
+      </div>
+      <button type="submit" class="button -blue">Créer le compte</button>
+    </form>
+  </section>
+
+  <section class="form-section" id="section-login">
+    <h2>Connexion candidat</h2>
+    <form id="form-login-candidate" class="contact-form">
+      <div class="input-group">
+        <input name="email" required type="email" placeholder=" ">
+        <label>Email</label>
+      </div>
+      <div class="input-group">
+        <input name="password" required type="password" placeholder=" ">
+        <label>Mot de passe</label>
+      </div>
+      <button type="submit" class="button -green">Se connecter</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Liste des annonces</h2>
+    <div id="annonces">Connectez-vous pour voir les annonces…</div>
+  </section>
+  <script>
+  function logout() {
+    localStorage.clear();
+    alert('✅ Déconnecté');
+    location.reload();
+  }
+
+  async function loadAnnonces() {
+    const res = await fetch('/api/adverts');
+    const data = await res.json();
+    const container = document.getElementById('annonces');
+    container.innerHTML = '';
+
+    data.forEach(ad => {
+      const div = document.createElement('div');
+      div.className = 'card';
+      div.innerHTML = `
+        <h3>${ad.title}</h3>
+        <p><strong>Entreprise :</strong> ${ad.company_name || '—'}</p>
+        <p><strong>Salaire :</strong> ${ad.salary || '—'}</p>
+        <p><strong>Description :</strong> ${ad.description || ''}</p>
+        <form onsubmit="postuler(event, ${ad.id})" class="contact-form" style="margin-top:10px;">
+          <input type="hidden" name="ad_id" value="${ad.id}">
+          <div class="input-group">
+            <input name="message" placeholder=" ">
+            <label>Message de motivation</label>
+          </div>
+          <button type="submit" class="button -blue">Postuler</button>
+        </form>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  async function postuler(e, ad_id) {
+    e.preventDefault();
+    const form = e.target;
+    const message = form.message.value;
+    const candidate_id = localStorage.getItem('candidate_id');
+    const candidate_name = localStorage.getItem('candidate_name');
+    const candidate_email = localStorage.getItem('candidate_email');
+
+    if (!candidate_id) return alert("Veuillez vous connecter d'abord");
+
+    const res = await fetch('/api/applications', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ad_id,
+        applicant_name: candidate_name,
+        applicant_email: candidate_email,
+        message
+      })
+    });
+
+    const result = await res.json();
+    alert('✅ Candidature envoyée');
+    form.reset();
+  }
+
+  document.getElementById('form-create-candidate').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target));
+    data.role = 'candidate';
+    const res = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    const result = await res.json();
+    alert('✅ Compte candidat créé');
+  });
+
+  document.getElementById('form-login-candidate').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target));
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    const result = await res.json();
+    if (res.ok && result.role === 'candidate') {
+      localStorage.setItem('candidate_id', result.id);
+      localStorage.setItem('candidate_name', result.name);
+      localStorage.setItem('candidate_email', result.email);
+      alert('✅ Connecté en tant que candidat');
+      document.getElementById('form-login-candidate').style.display = 'none';
+      document.getElementById('form-create-candidate').style.display = 'none';
+      document.getElementById('status-candidat').innerText = `👤 Connecté : ${result.name}`;
+      loadAnnonces();
+    } else {
+      alert('❌ Échec de connexion');
+    }
+  });
+</script>
+</body>
+</html>

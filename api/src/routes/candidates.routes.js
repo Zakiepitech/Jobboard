@@ -1,4 +1,3 @@
-// api/src/routes/candidates.routes.js
 const router = require('express').Router();
 const ctrl = require('../controllers/candidates.controller');
 
