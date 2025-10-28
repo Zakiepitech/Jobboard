@@ -2,14 +2,11 @@ const jwt = require('jsonwebtoken');
 
 // Lit et vérifie le JWT depuis le cookie "token"
 function readToken(req) {
-  const token = req.cookies?.token;
-  if (!token) return null;
-  try {
-    // payload attendu: { id, email, name, role, phone }
-    return jwt.verify(token, process.env.JWT_SECRET || 'dev-secret');
-  } catch {
-    return null;
-  }
+  // Only accept Authorization: Bearer <token> header for cookie-free flow
+  const authHeader = req.headers?.authorization || req.get('Authorization');
+  if (!authHeader || typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) return null;
+  const token = authHeader.slice(7);
+  try { return jwt.verify(token, process.env.JWT_SECRET || 'dev-secret'); } catch { return null; }
 }
 
 // Attache req.user si un token valide est présent

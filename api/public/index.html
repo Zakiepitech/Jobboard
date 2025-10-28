@@ -8,9 +8,10 @@
 </head>
 <body>
 
-  <header>
-    <!-- Assure-toi d’avoir le fichier: api/public/img/R.png -->
-    <img src="/img/R.png" alt="logo" width="300" height="270">
+  <header style="text-align:center; padding:12px 0;">
+    <!-- Logo centré -->
+    <img src="/img/R.png" alt="logo" width="300" height="270" style="display:block;margin:0 auto;">
+    <div id="loginStatus" style="margin-top:8px;font-size:14px;color:#333;"></div>
   </header>
 
   <nav>
@@ -131,6 +132,20 @@
       }
     }
 
+    // Affiche l'état de connexion (nom / role) dans le header
+    async function refreshLoginStatus(){
+      try{
+        const token = localStorage.getItem('token');
+        const headers = token ? { Authorization: 'Bearer '+token } : {};
+        const res = await fetch('/api/auth/me', { credentials: 'same-origin', headers });
+        if(!res.ok){ document.getElementById('loginStatus').textContent = 'Non connecté'; return; }
+        const me = await res.json();
+        document.getElementById('loginStatus').textContent = `Connecté·e : ${me.name || me.email} (${me.role || 'user'})`;
+      }catch(e){
+        document.getElementById('loginStatus').textContent = 'Statut inconnu';
+      }
+    }
+
     async function fetchAdvert(id){
       const res = await fetch(`/api/adverts/${id}`);
       if(!res.ok) throw new Error('API error');
@@ -209,9 +224,12 @@
       e.preventDefault();
       const payload = Object.fromEntries(new FormData(applyForm).entries());
       try {
+        const token = localStorage.getItem('token');
+        const headers = Object.assign({'Content-Type':'application/json'}, token ? { Authorization: 'Bearer '+token } : {});
         const res = await fetch('/api/applications', {
           method: 'POST',
-          headers: { 'Content-Type':'application/json' },
+          credentials: 'same-origin',
+          headers: headers,
           body: JSON.stringify(payload)
         });
         const data = await res.json();

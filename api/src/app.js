@@ -53,6 +53,15 @@ app.get('/api/db/debug/schema', async (_req, res) => {
   }
 });
 
+// Debug: return cookies received by the server (helps check if browser sent the token)
+app.get('/api/debug/cookies', (req, res) => {
+  try {
+    res.json(req.cookies || {});
+  } catch (e) {
+    res.status(500).json({ error: 'internal', detail: e.message });
+  }
+});
+
 
 // Routes API
 app.use('/api/adverts', advertsRoutes);

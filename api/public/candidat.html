@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Espace Candidat</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+  <header>
+    <img src="/img/R.png" alt="logo" width="300" height="270">
+  </header>
+
+  <nav>
+    <div>
+      <a href="/index.html">Accueil</a>
+      <a href="/entreprise.html">Espace entreprise</a>
+      <a href="/admin.html">Admin</a>
+      <a href="/co.html">Connexion admin</a>
+    </div>
+  </nav>
+
+  <section class="form-section">
+    <h2>Créer un compte candidat</h2>
+    <form id="form-create-user" class="contact-form">
+      <div class="input-group">
+        <input name="name" required placeholder=" ">
+        <label>Nom</label>
+      </div>
+      <div class="input-group">
+        <input name="email" required type="email" placeholder=" ">
+        <label>Email</label>
+      </div>
+      <div class="input-group">
+        <input name="password_hash" required type="password" placeholder=" ">
+        <label>Mot de passe</label>
+      </div>
+      <button type="submit" class="button -blue">Créer le compte</button>
+    </form>
+  </section>
+
+  <section class="form-section">
+    <h2>Connexion candidat</h2>
+    <form id="form-login-user" class="contact-form">
+      <div class="input-group">
+        <input name="email" required type="email" placeholder=" ">
+        <label>Email</label>
+      </div>
+      <div class="input-group">
+        <input name="password_hash" required type="password" placeholder=" ">
+        <label>Mot de passe</label>
+      </div>
+      <button type="submit" class="button -green">Se connecter</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Annonces disponibles</h2>
+    <div id="annonces">Chargement…</div>
+  </section>
+
+  <section class="form-section">
+    <h2>Postuler à une annonce</h2>
+    <form id="form-apply" class="contact-form">
+      <div class="input-group">
+        <input name="advert_id" required placeholder=" ">
+        <label>ID de l'annonce</label>
+      </div>
+      <button type="submit" class="button -blue">Postuler</button>
+    </form>
+  </section>
+   <script>
+document.addEventListener('DOMContentLoaded', () => {
+  
+  document.getElementById('form-create-user').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target));
+    try {
+      const res = await fetch('/api/candidates', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      const text = await res.text();
+      let result = {};
+      try {
+        result = JSON.parse(text);
+      } catch {
+        throw new Error('Réponse non JSON : ' + text.slice(0, 100));
+      }
+
+      if (!res.ok) throw new Error(result.error || 'Erreur création');
+      alert('✅ Compte candidat créé');
+    } catch (err) {
+      alert('❌ ' + err.message);
+    }
+  });
+
+  
+  document.getElementById('form-login-user').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target));
+    try {
+      const res = await fetch('/api/candidates/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      const text = await res.text();
+      let result = {};
+      try {
+        result = JSON.parse(text);
+      } catch {
+        throw new Error('Réponse non JSON : ' + text.slice(0, 100));
+      }
+
+      if (!res.ok || !result.ok) throw new Error(result.error || 'Échec de connexion');
+      localStorage.setItem('user_id', result.user.id);
+      alert('✅ Connecté en tant que candidat');
+    } catch (err) {
+      alert('❌ ' + err.message);
+    }
+  });
+
+  
+  async function loadAnnonces() {
+    const res = await fetch('/api/adverts');
+    const data = await res.json();
+    const container = document.getElementById('annonces');
+    container.innerHTML = '';
+
+    data.forEach(ad => {
+      const div = document.createElement('div');
+      div.className = 'card';
+      div.innerHTML = `
+        <h3>${ad.title}</h3>
+        <p><strong>${ad.company_name}</strong> (${ad.company_city || '—'})</p>
+        <p>${ad.description}</p>
+        <p><strong>ID :</strong> ${ad.id}</p>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  
+  document.getElementById('form-apply').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const advert_id = e.target.advert_id.value;
+    const user_id = localStorage.getItem('user_id');
+    if (!user_id) return alert('❌ Vous devez être connecté');
+    try {
+      const res = await fetch('/api/applications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id, advert_id })
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || 'Erreur postulation');
+      alert('✅ Candidature envoyée');
+    } catch (err) {
+      alert('❌ ' + err.message);
+    }
+  });
+
+  loadAnnonces();
+});
+</script>
+</body>
+</html>
